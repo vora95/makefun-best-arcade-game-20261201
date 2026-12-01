@@ -23,5 +23,10 @@ const dossier = buildDossier(outputDir, {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 });
+// The gate refuses a dossier over 1.5 MiB; fail loudly here instead of
+// handing the grader an entry it must reject.
+if (dossier.length > 1572864) {
+  throw new Error(`dossier.json is ${dossier.length} bytes, over the 1.5 MiB cap`);
+}
 writeFileSync(join(outputDir, 'dossier.json'), dossier);
 console.log(`COMETBREAK dossier written (${dossier.length} bytes) to ${outputDir}`);
